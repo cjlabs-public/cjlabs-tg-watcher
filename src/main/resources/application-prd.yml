@@ -34,25 +34,21 @@ tg-watcher:
   # ========== 全局消息过滤配置：对所有来源消息的通用过滤规则 ==========
   filter:
     ignore-user-ids:  # 忽略这些用户 ID 的消息（不会被处理）
-      - 1087968824  # 用户 ID：1087968824（通常是 Telegram 机器人或系统账户）
+      # - 1087968824  # 用户 ID：1087968824（通常是 Telegram 机器人或系统账户）
     ignore-group-ids: [ ]  # 忽略这些群组 ID 的消息（当前为空，表示不忽略任何群组）
-    min-message-length: 10  # 最小消息长度为 10 个字符（长度不足的消息会被忽略）
+    min-message-length: 5  # 最小消息长度为 10 个字符（长度不足的消息会被忽略）
     max-message-length: 5000  # 最大消息长度为 5000 个字符（超长消息会被忽略）
     filter-forwarded-messages: false  # 转发消息处理策略：false 表示不过滤转发消息（会被处理）
 
   # ========== 群组和关键词配置：定义源群组、目标群组和转发规则 ==========
   groups:
-    # 源群组 1：Java 技术交流群的配置
-    "-100XXXXXXXXX1":  # 源群组 ID（真实的 Telegram 群组 ID，需要替换为实际值）
-      name: "Java技术交流群"  # 群组名称（便于识别和日志记录）
-      enabled: true  # 启用此群组配置（设为 false 可临时禁用该群组的消息转发）
-      case-sensitive: false  # 关键词匹配不区分大小写（"Java" 和 "java" 都会匹配）
-      target-groups:  # 目标群组列表（匹配到关键词的消息会转发到这些群组）
-        - "-100YYYYYYYYY1"  # 目标群组 ID 1（真实的 Telegram 群组 ID，需要替换为实际值）
-      keywords:  # 关键词列表（消息包含任意一个关键词即会转发）
-        - "java"  # 关键词 1：java
-        - "go"  # 关键词 2：go
-        - "产品经理"  # 关键词 3：产品经理
-        - "运营"  # 关键词 4：运营
+    - id: "-5003219741"      # 添加 id 字段来标识群组
+      name: "搞钱——招聘信息"
+      enabled: true
+      keywords:
+        - "java"
+        - "go"
+        - "产品经理"
+        - "运营"
 
 

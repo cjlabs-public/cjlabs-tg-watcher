@@ -75,6 +75,8 @@ public class RocksDbDeduplicator implements IDeduplicator {
             record.setMessageHash(messageHash);
             record.setStatus("success");
             record.setRemark(metadata);
+
+
             record.initTimestamps();
             
             rocksDbStore.put(key, record);

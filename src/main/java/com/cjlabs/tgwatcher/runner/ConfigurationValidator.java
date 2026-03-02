@@ -190,28 +190,21 @@ public class ConfigurationValidator implements ApplicationRunner {
         log.info("✓ 群组配置验证通过");
         log.info("  ├─ 总数: {}个群组", groups.size());
 
-        groups.forEach((groupId, config) -> {
+        groups.forEach(config -> {
             log.info("  │");
-            log.info("  ├─ 群组 ID: {}", groupId);
+            log.info("  ├─ 群组 ID: {}", config.getId());
 
             // 验证群组名称
             if (config.getName() == null || config.getName().isEmpty()) {
                 log.error("  │  ✗ 群组名称为空");
-                throw new IllegalArgumentException("群组 " + groupId + " 的名称不能为空");
+                throw new IllegalArgumentException("群组 " + config.getId() + " 的名称不能为空");
             }
             log.info("  │  ├─ 名称: {}", config.getName());
-
-            // 验证目标群组
-            if (config.getTargetGroups() == null || config.getTargetGroups().isEmpty()) {
-                log.error("  │  ✗ 未配置目标群组");
-                throw new IllegalArgumentException("群组 " + groupId + " 必须配置至少一个目标群组");
-            }
-            log.info("  │  ├─ 目标群组: {}", config.getTargetGroups());
 
             // 验证关键词
             if (config.getKeywords() == null || config.getKeywords().isEmpty()) {
                 log.error("  │  ✗ 未配置关键词");
-                throw new IllegalArgumentException("群组 " + groupId + " 必须配置至少一个关键词");
+                throw new IllegalArgumentException("群组 " + config.getId() + " 必须配置至少一个关键词");
             }
             log.info("  │  ├─ 关键词数: {}", config.getKeywords().size());
             log.info("  │  ├─ 关键词: {}", config.getKeywords());

@@ -6,8 +6,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
+
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -23,7 +26,7 @@ public class TgWatcherProperties {
 
     private StorageConfig storage = new StorageConfig();
     private DeduplicationConfig deduplication = new DeduplicationConfig();
-    private Map<String, GroupConfig> groups = new HashMap<>();
+    private List<GroupConfig> groups = new ArrayList<>();
     private FilterConfig filter = new FilterConfig();
     private LoggingConfig logging = new LoggingConfig();
 
@@ -64,16 +67,12 @@ public class TgWatcherProperties {
             log.warn("未配置任何群组映射，机器人将监听所有群组但不会转发消息");
         } else {
             log.info("群组配置: 共配置 {} 个源群组", groups.size());
-            groups.forEach((groupId, config) -> {
-                if (config.getTargetGroups().isEmpty()) {
-                    log.warn("群组 {}({}) 未配置目标群组", groupId, config.getName());
-                }
+            groups.forEach(config -> {
                 if (config.getKeywords().isEmpty()) {
-                    log.warn("群组 {}({}) 未配置关键词", groupId, config.getName());
+                    log.warn("群组 {}({}) 未配置关键词", config.getId(), config.getName());
                 }
-                log.info("  - {}({}): {} 个目标群, {} 个关键词",
-                    groupId, config.getName(),
-                    config.getTargetGroups().size(),
+                log.info("  - {}({}): {} 个关键词",
+                    config.getId(), config.getName(),
                     config.getKeywords().size());
             });
         }
@@ -122,15 +121,12 @@ public class TgWatcherProperties {
      */
     @Data
     public static class GroupConfig {
+
+        private String id;  // 群组 ID
         /**
          * 群组名称（便于识别）
          */
         private String name;
-        
-        /**
-         * 目标群组ID列表（匹配到关键词后推送到这些群组）
-         */
-        private Set<String> targetGroups = new HashSet<>();
         
         /**
          * 关键词列表（支持正则表达式）
@@ -191,27 +187,27 @@ public class TgWatcherProperties {
     /**
      * 获取所有已启用的群组配置
      */
-    public Map<String, GroupConfig> getEnabledGroups() {
-        Map<String, GroupConfig> enabledGroups = new HashMap<>();
-        groups.forEach((groupId, config) -> {
-            if (config.isEnabled()) {
-                enabledGroups.put(groupId, config);
-            }
-        });
-        return enabledGroups;
+    public List<GroupConfig> getEnabledGroups() {
+        return groups.stream()
+            .filter(GroupConfig::isEnabled)
+            .toList();
     }
     
     /**
      * 检查群组是否已配置
      */
     public boolean hasGroupConfig(String groupId) {
-        return groups.containsKey(groupId);
+        return groups.stream()
+            .anyMatch(config -> groupId.equals(config.getId()));
     }
     
     /**
      * 获取群组配置
      */
     public GroupConfig getGroupConfig(String groupId) {
-        return groups.get(groupId);
+        return groups.stream()
+            .filter(config -> groupId.equals(config.getId()))
+            .findFirst()
+            .orElse(null);
     }
 }

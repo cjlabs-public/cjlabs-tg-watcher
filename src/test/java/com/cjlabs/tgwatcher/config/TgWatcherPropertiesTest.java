@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -149,10 +149,10 @@ class TgWatcherPropertiesTest {
     @Test
     void testGroupConfigStructure() {
         // 验证群组配置的结构是否正确
-        Map<String, TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
+        List<TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
         
-        groups.forEach((groupId, config) -> {
-            assertNotNull(groupId, "群组 ID 不应该为 null");
+        groups.forEach(config -> {
+            assertNotNull(config.getId(), "群组 ID 不应该为 null");
             assertNotNull(config, "群组配置不应该为 null");
             assertNotNull(config.getName(), "群组名称不应该为 null");
             assertFalse(config.getName().isEmpty(), "群组名称不应该为空");
@@ -160,45 +160,33 @@ class TgWatcherPropertiesTest {
     }
 
     @Test
-    void testGroupTargetGroups() {
-        // 验证群组的目标群组是否被正确读取
-        Map<String, TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
-        
-        groups.forEach((groupId, config) -> {
-            assertNotNull(config.getTargetGroups(), "目标群组列表不应该为 null");
-            assertFalse(config.getTargetGroups().isEmpty(), 
-                "群组 " + groupId + " 应该有至少一个目标群组");
-        });
-    }
-
-    @Test
     void testGroupKeywords() {
         // 验证群组的关键词是否被正确读取
-        Map<String, TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
+        List<TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
         
-        groups.forEach((groupId, config) -> {
+        groups.forEach(config -> {
             assertNotNull(config.getKeywords(), "关键词列表不应该为 null");
             assertFalse(config.getKeywords().isEmpty(), 
-                "群组 " + groupId + " 应该有至少一个关键词");
+                "群组 " + config.getId() + " 应该有至少一个关键词");
         });
     }
 
     @Test
     void testGroupEnabled() {
         // 验证群组的启用状态是否被正确读取
-        Map<String, TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
+        List<TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
         
-        groups.forEach((groupId, config) -> {
-            assertTrue(config.isEnabled(), "群组 " + groupId + " 应该被启用");
+        groups.forEach(config -> {
+            assertTrue(config.isEnabled(), "群组 " + config.getId() + " 应该被启用");
         });
     }
 
     @Test
     void testGroupCaseSensitive() {
         // 验证群组的大小写敏感设置是否被正确读取
-        Map<String, TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
+        List<TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
         
-        groups.forEach((groupId, config) -> {
+        groups.forEach(config -> {
             assertNotNull(config.isCaseSensitive(), "大小写敏感设置不应该为 null");
         });
     }
@@ -206,7 +194,7 @@ class TgWatcherPropertiesTest {
     @Test
     void testGetEnabledGroups() {
         // 验证获取已启用群组的方法是否正常工作
-        Map<String, TgWatcherProperties.GroupConfig> enabledGroups = tgWatcherProperties.getEnabledGroups();
+        List<TgWatcherProperties.GroupConfig> enabledGroups = tgWatcherProperties.getEnabledGroups();
         assertNotNull(enabledGroups, "已启用群组列表不应该为 null");
         assertFalse(enabledGroups.isEmpty(), "应该有至少一个启用的群组");
     }
@@ -214,22 +202,22 @@ class TgWatcherPropertiesTest {
     @Test
     void testHasGroupConfig() {
         // 验证检查群组配置的方法是否正常工作
-        Map<String, TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
+        List<TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
         
-        groups.forEach((groupId, config) -> {
-            assertTrue(tgWatcherProperties.hasGroupConfig(groupId), 
-                "群组 " + groupId + " 的配置应该存在");
+        groups.forEach(config -> {
+            assertTrue(tgWatcherProperties.hasGroupConfig(config.getId()), 
+                "群组 " + config.getId() + " 的配置应该存在");
         });
     }
 
     @Test
     void testGetGroupConfig() {
         // 验证获取特定群组配置的方法是否正常工作
-        Map<String, TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
+        List<TgWatcherProperties.GroupConfig> groups = tgWatcherProperties.getGroups();
         
-        groups.forEach((groupId, config) -> {
-            TgWatcherProperties.GroupConfig retrievedConfig = tgWatcherProperties.getGroupConfig(groupId);
-            assertNotNull(retrievedConfig, "群组 " + groupId + " 的配置不应该为 null");
+        groups.forEach(config -> {
+            TgWatcherProperties.GroupConfig retrievedConfig = tgWatcherProperties.getGroupConfig(config.getId());
+            assertNotNull(retrievedConfig, "群组 " + config.getId() + " 的配置不应该为 null");
             assertEquals(config.getName(), retrievedConfig.getName(), "群组名称应该匹配");
         });
     }
@@ -281,12 +269,11 @@ class TgWatcherPropertiesTest {
         // 群组配置
         System.out.println("\n群组配置:");
         System.out.println("  - 总数: " + tgWatcherProperties.getGroups().size());
-        tgWatcherProperties.getGroups().forEach((groupId, config) -> {
-            System.out.println("  - 群组 ID: " + groupId);
+        tgWatcherProperties.getGroups().forEach(config -> {
+            System.out.println("  - 群组 ID: " + config.getId());
             System.out.println("    - 名称: " + config.getName());
             System.out.println("    - 启用: " + config.isEnabled());
             System.out.println("    - 大小写敏感: " + config.isCaseSensitive());
-            System.out.println("    - 目标群组数: " + config.getTargetGroups().size());
             System.out.println("    - 关键词数: " + config.getKeywords().size());
             System.out.println("    - 关键词: " + config.getKeywords());
         });

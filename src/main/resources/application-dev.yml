@@ -31,6 +31,19 @@ tg-watcher:
     retention-days: 7  # 消息哈希记录保留 7 天（开发环境保留更短时间）
     cleanup-interval-minutes: 60  # 清理任务每 60 分钟（1 小时）执行一次（比生产环境频繁）
   
+  # ========== 消息监听器配置：控制消息接收和处理行为 ==========
+  listener:
+    enabled: true  # 启用消息监听器
+    auto-start: true  # 应用启动时自动开始监听
+    thread-pool-size: 10  # 消息处理线程池大小
+    queue-size: 1000  # 消息队列大小
+    processing-timeout-ms: 30000  # 消息处理超时时间（30秒）
+    log-all-messages: true  # 记录所有接收到的消息（开发环境建议开启）
+    handle-edited-messages: false  # 是否处理编辑的消息
+    handle-deleted-messages: false  # 是否处理删除的消息
+    reconnect-interval-ms: 5000  # 重连间隔（5秒）
+    max-reconnect-attempts: 0  # 最大重连次数（0表示无限重连）
+
   # ========== 全局消息过滤配置：对所有来源消息的通用过滤规则 ==========
   filter:
     ignore-user-ids:  # 忽略这些用户 ID 的消息（不会被处理）
@@ -42,15 +55,11 @@ tg-watcher:
 
   # ========== 群组和关键词配置：定义源群组、目标群组和转发规则 ==========
   groups:
-    # 源群组 1：Java 技术交流群的配置
-    "-100XXXXXXXXX1":  # 源群组 ID（真实的 Telegram 群组 ID，需要替换为实际值）
-      name: "Java技术交流群"  # 群组名称（便于识别和日志记录）
-      enabled: true  # 启用此群组配置（设为 false 可临时禁用该群组的消息转发）
-      case-sensitive: false  # 关键词匹配不区分大小写（"Java" 和 "java" 都会匹配）
-      target-groups:  # 目标群组列表（匹配到关键词的消息会转发到这些群组）
-        - "-100YYYYYYYYY1"  # 目标群组 ID 1（真实的 Telegram 群组 ID，需要替换为实际值）
-      keywords:  # 关键词列表（消息包含任意一个关键词即会转发）
-        - "java"  # 关键词 1：java
-        - "go"  # 关键词 2：go
-        - "产品经理"  # 关键词 3：产品经理
-        - "运营"  # 关键词 4：运营
+    - id: "-5003219741"      # 添加 id 字段来标识群组
+      name: "搞钱——招聘信息"
+      enabled: true
+      keywords:
+        - "java"
+        - "go"
+        - "产品经理"
+        - "运营"

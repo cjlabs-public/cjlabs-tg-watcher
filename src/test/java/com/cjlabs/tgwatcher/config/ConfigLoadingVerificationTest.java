@@ -91,15 +91,14 @@ class ConfigLoadingVerificationTest {
         log.info("✓ 群组配置加载完整");
         log.info("  - 总共配置的群组数: {}", tgWatcherProperties.getGroups().size());
         
-        tgWatcherProperties.getGroups().forEach((groupId, config) -> {
+        tgWatcherProperties.getGroups().forEach(config -> {
             assertNotNull(config, "群组配置不应该为 null");
+            assertNotNull(config.getId(), "群组 ID 不应该为 null");
             assertNotNull(config.getName(), "群组名称不应该为 null");
-            assertFalse(config.getTargetGroups().isEmpty(), "群组应该有目标群组");
             assertFalse(config.getKeywords().isEmpty(), "群组应该有关键词");
             
-            log.info("  - 群组 ID: {}", groupId);
+            log.info("  - 群组 ID: {}", config.getId());
             log.info("    - 名称: {}", config.getName());
-            log.info("    - 目标群组: {}", config.getTargetGroups());
             log.info("    - 关键词数: {}", config.getKeywords().size());
             log.info("    - 关键词: {}", config.getKeywords());
         });
@@ -122,7 +121,8 @@ class ConfigLoadingVerificationTest {
     @Test
     @DisplayName("验证关键词匹配器是否能够正确使用配置")
     void testGroupConfigAccess() {
-        tgWatcherProperties.getGroups().forEach((groupId, config) -> {
+        tgWatcherProperties.getGroups().forEach(config -> {
+            String groupId = config.getId();
             // 验证 hasGroupConfig 方法
             assertTrue(tgWatcherProperties.hasGroupConfig(groupId), 
                 "应该能够找到群组 " + groupId + " 的配置");
@@ -140,7 +140,7 @@ class ConfigLoadingVerificationTest {
     @Test
     @DisplayName("验证启用的群组过滤")
     void testEnabledGroupsFiltering() {
-        tgWatcherProperties.getGroups().forEach((groupId, config) -> {
+        tgWatcherProperties.getGroups().forEach(config -> {
             config.setEnabled(true);  // 确保测试群组启用
         });
         
@@ -215,11 +215,10 @@ class ConfigLoadingVerificationTest {
         log.info("👥 群组配置");
         log.info("  ├─ 总配置群组数: {}", tgWatcherProperties.getGroups().size());
         
-        tgWatcherProperties.getGroups().forEach((groupId, config) -> {
-            log.info("  ├─ 群组: {} ({})", groupId, config.getName());
+        tgWatcherProperties.getGroups().forEach(config -> {
+            log.info("  ├─ 群组: {} ({})", config.getId(), config.getName());
             log.info("  │  ├─ 启用: {}", config.isEnabled());
             log.info("  │  ├─ 大小写敏感: {}", config.isCaseSensitive());
-            log.info("  │  ├─ 目标群组: {}", config.getTargetGroups());
             log.info("  │  └─ 关键词: {}", config.getKeywords());
         });
     }
