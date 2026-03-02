@@ -1,5 +1,6 @@
-package com.cjlabs.tgwatcher.config;
+package com.cjlabs.tgwatcher.runner;
 
+import com.cjlabs.tgwatcher.domain.bo.TgWatcherProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;

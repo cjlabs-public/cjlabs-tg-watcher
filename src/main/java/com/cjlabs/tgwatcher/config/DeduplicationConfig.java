@@ -2,6 +2,7 @@ package com.cjlabs.tgwatcher.config;
 
 import com.cjlabs.tgwatcher.dedup.IDeduplicator;
 import com.cjlabs.tgwatcher.dedup.RocksDbDeduplicator;
+import com.cjlabs.tgwatcher.domain.bo.TgWatcherProperties;
 import com.cjlabs.tgwatcher.storage.RocksDbStore;
 import com.cjlabs.tgwatcher.storage.RocksDbStoreConfig;
 import lombok.extern.slf4j.Slf4j;

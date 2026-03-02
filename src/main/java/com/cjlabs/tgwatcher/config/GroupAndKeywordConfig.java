@@ -1,5 +1,6 @@
 package com.cjlabs.tgwatcher.config;
 
+import com.cjlabs.tgwatcher.domain.bo.TgWatcherProperties;
 import com.cjlabs.tgwatcher.service.GroupKeywordMatcher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;

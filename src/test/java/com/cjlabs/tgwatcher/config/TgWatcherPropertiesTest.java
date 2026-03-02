@@ -1,5 +1,6 @@
 package com.cjlabs.tgwatcher.config;
 
+import com.cjlabs.tgwatcher.domain.bo.TgWatcherProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

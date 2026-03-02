@@ -1,5 +1,6 @@
 package com.cjlabs.tgwatcher.storage;
 
+import com.cjlabs.tgwatcher.domain.bo.TgWatcherProperties;
 import lombok.Builder;
 import lombok.Data;
 
@@ -33,7 +34,7 @@ public class RocksDbStoreConfig {
     /**
      * 从 TgWatcherProperties 创建配置
      */
-    public static RocksDbStoreConfig from(com.cjlabs.tgwatcher.config.TgWatcherProperties.StorageConfig config) {
+    public static RocksDbStoreConfig from(TgWatcherProperties.StorageConfig config) {
         return RocksDbStoreConfig.builder()
             .compression(config.isCompression())
             .blockCacheMb(config.getBlockCacheMb())
