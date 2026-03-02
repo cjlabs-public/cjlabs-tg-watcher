@@ -42,36 +42,34 @@ public class RocksDbStore implements AutoCloseable {
      * 初始化 RocksDB 数据库
      */
     private RocksDB initRocksDB(RocksDbStoreConfig config) throws RocksDBException {
-        DBOptions dbOptions = new DBOptions().setCreateIfMissing(true);
-
-        // 配置日志
-        dbOptions.setInfoLogLevel(InfoLogLevel.WARN_LEVEL);
-
-        // 配置压缩
-        if (config.isCompression()) {
-            dbOptions.setCompressionType(CompressionType.LZ4_COMPRESSION);
-            dbOptions.setCompactionStyle(CompactionStyle.LEVEL);
-        }
+        // 使用 Options 类，它包含 DBOptions 和 ColumnFamilyOptions
+        Options options = new Options()
+                .setCreateIfMissing(true)
+                .setInfoLogLevel(InfoLogLevel.WARN_LEVEL);
 
         // 配置块缓存
         BlockBasedTableConfig tableConfig = new BlockBasedTableConfig();
         long blockCacheSize = (long) config.getBlockCacheMb() * 1024 * 1024;
         tableConfig.setBlockCache(new LRUCache(blockCacheSize));
         tableConfig.setBlockSize(4096);
+        options.setTableFormatConfig(tableConfig);
+
+        // 配置压缩
+        if (config.isCompression()) {
+            options.setCompressionType(CompressionType.LZ4_COMPRESSION);
+            options.setCompactionStyle(CompactionStyle.LEVEL);
+        }
 
         // 配置写缓冲
         long writeBufferSize = (long) config.getWriteBufferMb() * 1024 * 1024;
-        dbOptions.setWriteBufferSize(writeBufferSize);
-        dbOptions.setMaxWriteBufferNumber(2);
-        dbOptions.setMinWriteBufferNumberToMerge(1);
+        options.setWriteBufferSize(writeBufferSize);
+        options.setMaxWriteBufferNumber(2);
+        options.setMinWriteBufferNumberToMerge(1);
 
         // 配置 WAL（预写日志）
-        dbOptions.setWalDir(dbPath + "/wal");
+        options.setWalDir(dbPath + "/wal");
 
-        ColumnFamilyOptions columnFamilyOptions = new ColumnFamilyOptions();
-        columnFamilyOptions.setTableFormatConfig(tableConfig);
-
-        return RocksDB.open(dbOptions, dbPath);
+        return RocksDB.open(options, dbPath);
     }
 
     /**

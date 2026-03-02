@@ -71,12 +71,10 @@ public class RocksDbDeduplicator implements IDeduplicator {
             String key = messageHashPrefix + messageHash;
             
             // 从元数据创建或更新消息记录
-            MessageRecordDB record = MessageRecordDB.builder()
-                .messageHash(messageHash)
-                .status("success")
-                .remark(metadata)
-                .build();
-            
+            MessageRecordDB record = new MessageRecordDB();
+            record.setMessageHash(messageHash);
+            record.setStatus("success");
+            record.setRemark(metadata);
             record.initTimestamps();
             
             rocksDbStore.put(key, record);

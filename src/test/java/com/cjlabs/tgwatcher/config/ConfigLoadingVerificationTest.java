@@ -1,5 +1,6 @@
 package com.cjlabs.tgwatcher.config;
 
+import com.cjlabs.web.json.FmkJacksonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ class ConfigLoadingVerificationTest {
     void testPropertiesBeanLoaded() {
         assertNotNull(tgWatcherProperties, "TgWatcherProperties Bean 应该被成功注入");
         log.info("✓ TgWatcherProperties Bean 加载成功");
+        log.info("ConfigLoadingVerificationTest|testPropertiesBeanLoaded|tgWatcherProperties={}", FmkJacksonUtil.toJson(tgWatcherProperties));
     }
 
     @Test

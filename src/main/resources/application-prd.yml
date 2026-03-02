@@ -6,6 +6,13 @@ logging:
     com.cjlabs.tgwatcher: INFO  # 应用日志级别设置为 INFO（显示信息级别及以上）
     org.rocksdb: ERROR  # RocksDB 库日志级别设置为 ERROR（只显示错误信息）
 
+# ==================== Telegram Bot 配置 ====================
+tg:
+  bot:
+    token: 8413703561:AAHpjBvqxpBfHNhoO4wpbbGIQDtmkppYeVg  # Bot Token：Telegram BotFather 分配的认证令牌（用于 API 调用）
+    full-name: TG万事通-小助手机器人  # Bot 全名：显示在 Telegram 中的机器人完整名称
+    user-name: @da_anything_tg_info_bot  # Bot 用户名：Telegram 用户搜索和提及时使用的账户名
+
 # ==================== Telegram 监听器配置 ====================
 tg-watcher:
   # ========== 存储层配置：RocksDB 数据库 ==========
