@@ -81,9 +81,25 @@ public class TelegramMessageListenerService {
 
         result.setMatched(true);
 
-        // ==================== 第三步：检查关键词匹配 ====================
+        // ==================== 第三步：检查消息来源群组是否在配置中 ====================
+        // 如果消息来自配置的目标群组，则不做处理（避免循环转发）
+        TgWatcherProperties.GroupConfig matchingGroupConfig = tgWatcherProperties.getGroupConfig(sourceGroupId);
+        if (matchingGroupConfig != null) {
+            log.debug("消息来源于配置的群组，不做处理: msgId={}, groupId={}", messageId, sourceGroupId);
+            result.setFiltered(true);
+            return result;
+        }
+
+        // ==================== 第四步：检查关键词匹配 ====================
         try {
-            TgWatcherProperties.GroupConfig groupConfig = tgWatcherProperties.getGroups().get(0);
+            TgWatcherProperties.GroupConfig groupConfig = tgWatcherProperties.getGroups().getFirst();
+
+            Set<String> keywordSet = groupConfig.getKeywords();
+            // 检查消息是否包含关键词
+            if (!containsKeywords(messageText, keywordSet)) {
+                log.debug("消息未匹配关键词: msgId={}", messageId);
+                return result;
+            }
 
             // 针对匹配的群组发送转发消息（带可点击的按钮）
             String notificationMessage = buildNotificationMessage(messageId, userId, sourceGroupId, sourceGroupName, messageText);
@@ -120,6 +136,31 @@ public class TelegramMessageListenerService {
     // ==================== 私有方法 ====================
 
     /**
+     * 检查消息是否包含关键词
+     * 如果关键词集合为空，则认为包含（不过滤）
+     * 否则检查消息文本是否包含任意一个关键词（不区分大小写）
+     */
+    private boolean containsKeywords(String messageText, Set<String> keywordSet) {
+        if (messageText == null || messageText.isEmpty()) {
+            return false;
+        }
+        
+        // 如果没有配置关键词，则不过滤
+        if (keywordSet == null || keywordSet.isEmpty()) {
+            return true;
+        }
+        
+        String lowerCaseText = messageText.toLowerCase();
+        for (String keyword : keywordSet) {
+            if (keyword != null && !keyword.isEmpty() 
+                    && lowerCaseText.contains(keyword.toLowerCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 生成消息哈希值，用于去重
      */
     private String generateMessageHash(Long userId, String sourceGroupId, String messageText) {
@@ -135,7 +176,8 @@ public class TelegramMessageListenerService {
         StringBuilder sb = new StringBuilder();
         sb.append("<b>📢 消息监听通知</b>\n");
         sb.append("─────────────────\n");
-        sb.append("<b>来源群组:</b> ").append(groupId).append(" ").append("@").append(sourceGroupName).append("\n");
+        sb.append("<b>来源群组:</b> ").append(groupId).append("\n");
+        sb.append("<b>来源群组:</b> ").append("@").append(sourceGroupName).append("\n");
         sb.append("<b>用户ID:</b> ").append(userId).append("\n");
         sb.append("<b>时间:</b> ").append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))).append("\n");
         sb.append("─────────────────\n");
